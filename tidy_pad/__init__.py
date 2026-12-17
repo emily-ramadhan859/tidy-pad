@@ -30,12 +30,14 @@ def tidy_text(text: str) -> str:
 def tidy_file(path: Union[str, Path]) -> bool:
     """Clean a UTF-8 file in place; return whether its contents changed.
 
+    Preserve a leading UTF-8 BOM, even if the cleaned note is empty.
     Filesystem and decoding errors propagate to the caller.
     """
     path = Path(path)
     with path.open("r", encoding="utf-8", newline="") as handle:
         original = handle.read()
-    cleaned = tidy_text(original)
+    prefix = "\ufeff" if original.startswith("\ufeff") else ""
+    cleaned = prefix + tidy_text(original[len(prefix):])
     if cleaned == original:
         return False
     with path.open("w", encoding="utf-8", newline="") as handle:

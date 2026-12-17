@@ -19,7 +19,7 @@ cleaned = tidy_text("  idea  \r\n\r\n")  # "  idea\n"
 changed = tidy_file("notes.txt")
 ```
 
-`tidy_file` expects an existing UTF-8 file, returns a change flag, and skips writing unchanged content. Errors propagate. Writes are in place, not atomic; keep backups of important notes.
+`tidy_file` expects an existing UTF-8 file, returns a change flag, and skips writing unchanged content. A leading UTF-8 BOM is preserved, even when cleanup leaves an empty note. Errors propagate. Writes are in place, not atomic; keep backups of important notes.
 
 ## Tests
 

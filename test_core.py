@@ -34,6 +34,26 @@ class TidyPadTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), "café\n".encode("utf-8"))
             self.assertFalse(tidy_file(path))
 
+    def test_file_preserves_bom_and_trims_leading_blank_lines(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "notes.txt"
+            path.write_bytes("\ufeff \t\r\n\r\n  café  \r\n\r\n".encode("utf-8"))
+            self.assertTrue(tidy_file(path))
+            expected = "\ufeff  café\n".encode("utf-8")
+            self.assertEqual(path.read_bytes(), expected)
+            self.assertFalse(tidy_file(path))
+            self.assertEqual(path.read_bytes(), expected)
+
+    def test_empty_bom_file_keeps_only_bom(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "notes.txt"
+            path.write_bytes("\ufeff \t\r\n\t\n".encode("utf-8"))
+            self.assertTrue(tidy_file(path))
+            expected = "\ufeff".encode("utf-8")
+            self.assertEqual(path.read_bytes(), expected)
+            self.assertFalse(tidy_file(path))
+            self.assertEqual(path.read_bytes(), expected)
+
     def test_missing_file_is_not_created(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "missing.txt"
